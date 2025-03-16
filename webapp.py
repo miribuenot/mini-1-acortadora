@@ -1,6 +1,6 @@
 import socket
 
-class webApp:
+class webapp:
     def __init__ (self, hostname, port):
 
         server_socket = socket.socket(socket.AF_INET,socket.SOCK_STREAM)
@@ -44,5 +44,5 @@ class webApp:
 
 
 if __name__ == "__main__":
-    app = webApp("localhost", 1234)
+    app = webapp("localhost", 1234)
 

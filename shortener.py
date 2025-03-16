@@ -1,6 +1,6 @@
 import shelve
 import urllib.parse
-from webApp import webApp
+from webapp import webapp
 from body import *
 
 DB_FILENAME = "short_urls.db"
@@ -8,7 +8,7 @@ DB_FILENAME = "short_urls.db"
 short_urls = {}
 
 
-class shortener(webApp):
+class shortener(webapp):
 
     hostname = "localhost"
     port = 8080
