@@ -7,12 +7,17 @@ DB_FILENAME = "short_urls.db"
 
 short_urls = {}
 
+
 class shortener(webApp):
+
+    hostname = "localhost"
     port = 8080
+
     def __init__(self, hostname, port):
         self.resources = {
             "/": ROOT,
         }
+        self.hostname = hostname
         self.port = port
         self.load_urls()
         super().__init__(hostname, port)
@@ -50,8 +55,10 @@ class shortener(webApp):
             alias = rec.split("/", 2)[2]
             if alias in short_urls:
                 self.delete_url(alias)
-                return ("200 OK", "Content-Type: text/html", ROOT + self.show_urls() +
-                        "<p>URL eliminada: {alias}</p>".format(alias=alias, style=STYLE))
+                return ("200 OK", "Content-Type: text/html", ROOT +
+                        self.show_urls() +
+                        "<p>URL eliminada: {alias}</p>"
+                        .format(alias=alias, style=STYLE))
             else:
                 return ("404 Not Found", "Content-Type: text/html",
                         NOT_FOUND.format(rec=rec, style=STYLE))
@@ -72,19 +79,27 @@ class shortener(webApp):
             index_alias = body.find("alias=")
             if index_url == -1 or index_alias == -1:
                 return ("400 Bad Request", "Content-Type: text/html",
-                        BAD_REQ.format(error="Los campos 'url' y 'alias' son obligatorios.", style=STYLE))
-            url_codificada = body[index_url + 4:body.find("&", index_url)].strip()
+                        BAD_REQ.format(error="Los campos 'url' "
+                                             "y 'alias' son obligatorios.",
+                                       style=STYLE))
+            url_codificada = body[index_url +
+                                  4:body.find("&", index_url)].strip()
             url = urllib.parse.unquote(url_codificada)
             alias = body[index_alias + 6:].strip()
             if alias and url:
                 self.short_url(url, alias)
-                return "200 OK", "Content-Type: text/html", ROOT + self.show_urls()
+                return ("200 OK", "Content-Type: text/html",
+                        ROOT + self.show_urls())
             else:
                 return ("400 Bad Request", "Content-Type: text/html",
-                        BAD_REQ.format(error="Los campos 'url' y 'alias' son obligatorios.", style=STYLE))
+                        BAD_REQ.format(error="Los campos 'url' y"
+                                             " 'alias' son obligatorios.",
+                                       style=STYLE))
         else:
             return ("400 Bad Request", "Content-Type: text/html",
-                    BAD_REQ.format(error="Método POST no soportado en esta ruta.", style=STYLE))
+                    BAD_REQ.format(error="Método POST no soportado "
+                                         "en esta ruta.",
+                                   style=STYLE))
 
     def short_url(self, url, alias):
         short_urls[alias] = url
@@ -95,7 +110,8 @@ class shortener(webApp):
         list = ""
         for alias, url in short_urls.items():
             list += (f"<li><a href='{url}'>{alias}</a> - URL acortada: "
-                     f"<a href='{url}'>https://localhost:{self.port}/{alias}</a> - "
+                     f"<a href='{url}'>https://{self.hostname}:"
+                     f"{self.port}/{alias}</a> - "
                      f"URL original: <a href='{url}'>{url}</a></li>")
         return f"</ul>{list}</ul>"
 
@@ -109,8 +125,6 @@ class shortener(webApp):
         with shelve.open(DB_FILENAME) as db:
             del db[alias]
 
+
 if __name__ == "__main__":
     app = shortener("localhost", 1234)
-
-
-
