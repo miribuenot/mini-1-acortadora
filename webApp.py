@@ -19,15 +19,12 @@ class webApp:
                 parsedReq = self.parse(req)
                 (state, headers, body) = self.process(parsedReq)
                 print("Answering back...")
-                if parsedReq["resource"] == '/favicon.ico':
-                    favicon = open("favicon.ico", "rb")
-                    ans = favicon.read()
+                if parsedReq["resource"] == '/notfound.png' or parsedReq["resource"] == '/favicon.ico':
                     resp = "HTTP/1.1 {state} \r\n {headers} \r\n\r\n".format(
                         state=state, headers=headers).encode('utf8')
-                    recv_socket.send(resp + ans)
+                    recv_socket.send(resp + body)
                 else:
-                    resp = ("HTTP/1.1 {state}\r\n{headers}\r\n\r\n<html><body>{body} "
-                            "</body></html>").format(state=state, headers=headers, body=body).encode('utf8')
+                    resp = ("HTTP/1.1 {state}\r\n{headers}\r\n\r\n{body}").format(state=state, headers=headers, body=body).encode('utf8')
                     print(resp)
                     recv_socket.send(resp)
                 recv_socket.close()
